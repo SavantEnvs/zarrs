@@ -1,0 +1,15 @@
+project: savantenvs/zarrs
+target: fuzz_metadata
+# Parses an untrusted Zarr array-metadata document (zarr.json / .zarray, V2 or V3) via
+# zarrs_metadata::ArrayMetadata::try_from(&str) -- text input, cheap, and the widest surface
+# (every store hands zarrs exactly this document before anything else happens). Seeds are real
+# fixture documents harvested from zarrs/tests/data (a mix of V2 .zarray and V3 zarr.json, several
+# codec chains, a group doc, and a real-world string-array example) so the format-gated parser
+# isn't fuzzing from zero.
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_metadata/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_metadata
+    libfuzzer: true
+    dictionary: /mayhem/fuzz_metadata.dict

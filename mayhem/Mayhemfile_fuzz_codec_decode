@@ -1,0 +1,15 @@
+project: savantenvs/zarrs
+target: fuzz_codec_decode
+# The high-value target: decodes untrusted chunk BYTES through a FIXED codec chain (bytes ->
+# gzip) with a fixed shape/dtype, entirely over an in-memory store (no filesystem -- SPEC 6.2
+# item 13). This is the binary surface where a real memory-safety bug in the codec/array-bytes
+# pipeline would live; the encoder side never sees this path because it only ever decodes data it
+# just produced. Seeds are real gzip-encoded chunks generated with the library's OWN encoder
+# through this exact fixed codec chain (several byte patterns, several gzip levels) so the
+# format-gated decoder isn't fuzzing from zero.
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_codec_decode/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_codec_decode
+    libfuzzer: true

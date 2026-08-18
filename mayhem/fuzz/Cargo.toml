@@ -1,0 +1,44 @@
+[package]
+name = "zarrs-mayhem-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+# This crate is deliberately its OWN workspace root (empty [workspace] below), even though it
+# sits inside the zarrs repo tree. The zarrs root Cargo.toml (upstream file, never edited) lists
+# an explicit `members = [...]` that does not know about mayhem/fuzz; a nested Cargo.toml without
+# its own [workspace] would make cargo walk up, find that root workspace, and fail because this
+# package isn't a declared member. An empty [workspace] table stops the walk here, so this stays
+# fully additive (no edit to the upstream workspace file).
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.zarrs_metadata]
+path = "../../zarrs_metadata"
+
+# Only the "gzip" codec is enabled (pure-Rust flate2/miniz_oxide backend -- no vendored C, no
+# extra system deps), keeping the air-gapped rebuild simple. default-features=false drops
+# filesystem/ndarray/blosc/crc32c/zstd/transpose, none of which fuzz_codec_decode exercises.
+[dependencies.zarrs]
+path = "../../zarrs"
+default-features = false
+features = ["gzip"]
+
+[[bin]]
+name = "fuzz_metadata"
+path = "fuzz_targets/fuzz_metadata.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_codec_decode"
+path = "fuzz_targets/fuzz_codec_decode.rs"
+test = false
+doc = false
+bench = false

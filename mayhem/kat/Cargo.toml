@@ -1,0 +1,24 @@
+[package]
+name = "zarrs-mayhem-kat"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+# Own workspace root (see mayhem/fuzz/Cargo.toml for why): keeps this additive crate out of the
+# upstream root Cargo.toml's explicit `members = [...]` list, which we never edit.
+[workspace]
+
+[[bin]]
+name = "kat"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1.0"
+
+[dependencies.zarrs_metadata]
+path = "../../zarrs_metadata"
+
+[dependencies.zarrs]
+path = "../../zarrs"
+default-features = false
+features = ["gzip"]

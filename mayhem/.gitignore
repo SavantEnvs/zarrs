@@ -1,0 +1,5 @@
+# mayhem/kat's build artifacts. The upstream root .gitignore only ignores a top-level `target/`,
+# which does not reach this nested, separate cargo workspace — add it explicitly, and BEFORE the
+# first commit (a bare `git add mayhem/` without this would stage thousands of build artifacts).
+# (mayhem/fuzz/ carries its own .gitignore, cargo-fuzz convention.)
+kat/target/
